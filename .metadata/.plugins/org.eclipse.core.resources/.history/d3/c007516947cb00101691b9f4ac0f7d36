@@ -1,0 +1,49 @@
+package com.rto.controller;
+
+import com.rto.entity.Users;
+import com.rto.service.UserService;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/users")
+@CrossOrigin
+public class UserController {
+
+    @Autowired
+    private UserService userService;
+
+    // POST /users/register
+    @PostMapping("/register")
+    public Users register(@RequestBody Users user) {
+        return userService.registerUser(user);
+    }
+
+    // POST /users/login
+    @PostMapping("/login")
+    public Map<String, Object> login(@RequestBody Users user) {
+
+        String token = userService.login(user.getEmail(), user.getPassword());
+
+        Map<String, Object> response = new HashMap<>();
+
+        if (token == null) {
+            response.put("message", "Invalid login");
+            return response;
+        }
+
+        response.put("token", token);
+        return response;
+    }
+
+
+    // GET /users/{id}
+    @GetMapping("/{id}")
+    public Users getUser(@PathVariable Long id) {
+        return userService.getUser(id);
+    }
+}

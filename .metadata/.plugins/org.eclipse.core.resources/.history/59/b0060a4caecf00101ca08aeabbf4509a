@@ -1,0 +1,8 @@
+package com.rto.service;
+
+import com.rto.dto.RCResponseDTO;
+
+public interface RCService {
+    RCResponseDTO generateRC(Long appId);
+    RCResponseDTO getRC(Long appId);
+}

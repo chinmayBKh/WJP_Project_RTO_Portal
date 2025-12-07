@@ -1,0 +1,17 @@
+package com.rto.dto;
+
+import java.time.LocalDate;
+
+import lombok.Data;
+
+@Data
+public class PaymentResponseDTO {
+
+    private Long paymentId;     // payment primary key
+    private Long userId;        // user ID
+    private String serviceType;
+    private Double amount;
+    private String status;
+    private LocalDate paymentDate;
+
+}

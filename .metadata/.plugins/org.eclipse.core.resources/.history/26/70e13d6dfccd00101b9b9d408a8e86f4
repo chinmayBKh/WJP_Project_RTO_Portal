@@ -1,0 +1,82 @@
+package com.rto.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.rto.dto.OfficerLoginDTO;
+import com.rto.dto.OfficerRegisterDTO;
+import com.rto.dto.OfficerResponseDTO;
+import com.rto.entity.Officers;
+import com.rto.repository.OfficerRepository;
+import com.rto.security.JwtUtil;
+
+@Service
+public class OfficerServiceImpl implements OfficerService {
+
+    @Autowired
+    private OfficerRepository officerRepository;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public OfficerResponseDTO register(OfficerRegisterDTO dto) {
+
+        
+        if (officerRepository.existsByEmail(dto.getEmail())) {
+            throw new RuntimeException("Email already exists");
+        }
+        
+        String encodedPassword = passwordEncoder.encode(dto.getPassword());
+
+        Officers officer = Officers.builder()
+                .name(dto.getName())
+                .email(dto.getEmail())
+                .password(dto.getPassword())
+                .rtoLocation(dto.getRtoLocation())
+                .role("officer")
+                .build();
+
+        Officers saved = officerRepository.save(officer);
+
+        return mapToResponse(saved);
+    }
+
+    @Override
+    public String login(OfficerLoginDTO dto) {
+
+        Officers officer = officerRepository.findByEmail(dto.getEmail());
+
+        if (officer == null)
+            return null;
+
+        if (!passwordEncoder.matches(dto.getPassword(), officer.getPassword()))
+            return null;
+        // Generate Token
+        return jwtUtil.generateToken(officer.getEmail(), officer.getRole());
+    }
+
+    @Override
+    public OfficerResponseDTO getOfficer(Long id) {
+
+        Officers officer = officerRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Officer not found"));
+
+        return mapToResponse(officer);
+    }
+
+   
+    private OfficerResponseDTO mapToResponse(Officers o) {
+        return OfficerResponseDTO.builder()
+                .officerId(o.getOfficerId())
+                .name(o.getName())
+                .email(o.getEmail())
+                .rtoLocation(o.getRtoLocation())
+                .role(o.getRole())
+                .build();
+    }
+}

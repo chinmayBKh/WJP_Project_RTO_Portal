@@ -1,0 +1,18 @@
+package com.rto.service;
+
+import com.rto.dto.DocumentDTO;
+import com.rto.entity.DocType;
+
+import java.util.List;
+
+public interface DocumentService {
+
+    // Upload a document
+    DocumentDTO uploadDocument(Long appId, DocType docType, String filePath);
+
+    // Get all documents of a specific application
+    List<DocumentDTO> getDocumentsByApplication(Long appId);
+
+    // Get a particular document by type
+    DocumentDTO getDocumentByType(Long appId, DocType docType);
+}

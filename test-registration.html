@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RTO Registration Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        button { padding: 10px 15px; margin: 5px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>RTO Registration & Login Test</h1>
+    
+    <div class="test-section">
+        <h3>1. Test Backend Connection</h3>
+        <button onclick="testConnection()">Test Connection</button>
+        <div id="connectionResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>2. Register Test User</h3>
+        <button onclick="registerUser()">Register Citizen</button>
+        <button onclick="registerOfficer()">Register Officer</button>
+        <button onclick="registerAdmin()">Register Admin</button>
+        <div id="registerResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>3. Login Test</h3>
+        <button onclick="loginUser()">Login as Citizen</button>
+        <button onclick="loginOfficer()">Login as Officer</button>
+        <button onclick="loginAdmin()">Login as Admin</button>
+        <div id="loginResult"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+
+        async function testConnection() {
+            const result = document.getElementById('connectionResult');
+            try {
+                const response = await fetch(`${API_BASE}/api/users/all`);
+                if (response.ok) {
+                    result.innerHTML = '<div class="result success">✓ Backend is running and accessible</div>';
+                } else {
+                    result.innerHTML = '<div class="result error">✗ Backend responded with error: ' + response.status + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="result error">✗ Cannot connect to backend: ' + error.message + '</div>';
+            }
+        }
+
+        async function registerUser() {
+            const result = document.getElementById('registerResult');
+            try {
+                const response = await fetch(`${API_BASE}/api/users/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test Citizen',
+                        email: 'citizen@test.com',
+                        mobile: '9876543210',
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    result.innerHTML = '<div class="result success">✓ Citizen registered successfully</div>';
+                } else {
+                    result.innerHTML = '<div class="result error">✗ Registration failed: ' + data.message + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="result error">✗ Registration error: ' + error.message + '</div>';
+            }
+        }
+
+        async function registerOfficer() {
+            const result = document.getElementById('registerResult');
+            try {
+                const response = await fetch(`${API_BASE}/api/officer/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test Officer',
+                        email: 'officer@test.com',
+                        password: 'test123',
+                        rtoLocation: 'Mumbai'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    result.innerHTML = '<div class="result success">✓ Officer registered successfully</div>';
+                } else {
+                    result.innerHTML = '<div class="result error">✗ Officer registration failed: ' + data.message + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="result error">✗ Officer registration error: ' + error.message + '</div>';
+            }
+        }
+
+        async function registerAdmin() {
+            const result = document.getElementById('registerResult');
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test Admin',
+                        email: 'admin@test.com',
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    result.innerHTML = '<div class="result success">✓ Admin registered successfully</div>';
+                } else {
+                    result.innerHTML = '<div class="result error">✗ Admin registration failed: ' + data.message + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="result error">✗ Admin registration error: ' + error.message + '</div>';
+            }
+        }
+
+        async function loginUser() {
+            const result = document.getElementById('loginResult');
+            try {
+                const response = await fetch(`${API_BASE}/api/users/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'citizen@test.com',
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    result.innerHTML = '<div class="result success">✓ Citizen login successful. Token: ' + data.data.substring(0, 50) + '...</div>';
+                } else {
+                    result.innerHTML = '<div class="result error">✗ Citizen login failed: ' + data.message + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="result error">✗ Citizen login error: ' + error.message + '</div>';
+            }
+        }
+
+        async function loginOfficer() {
+            const result = document.getElementById('loginResult');
+            try {
+                const response = await fetch(`${API_BASE}/api/officer/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'officer@test.com',
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    result.innerHTML = '<div class="result success">✓ Officer login successful</div>';
+                } else {
+                    result.innerHTML = '<div class="result error">✗ Officer login failed: ' + data.message + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="result error">✗ Officer login error: ' + error.message + '</div>';
+            }
+        }
+
+        async function loginAdmin() {
+            const result = document.getElementById('loginResult');
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@test.com',
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    result.innerHTML = '<div class="result success">✓ Admin login successful</div>';
+                } else {
+                    result.innerHTML = '<div class="result error">✗ Admin login failed: ' + data.message + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="result error">✗ Admin login error: ' + error.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html>

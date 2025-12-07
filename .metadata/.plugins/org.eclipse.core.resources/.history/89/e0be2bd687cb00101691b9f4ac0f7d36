@@ -1,0 +1,47 @@
+package com.rto.controller;
+
+import com.rto.dto.OfficerLoginDTO;
+import com.rto.dto.OfficerRegisterDTO;
+import com.rto.dto.OfficerResponseDTO;
+import com.rto.service.OfficerService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/officer")
+@CrossOrigin
+public class OfficerController {
+
+    @Autowired
+    private OfficerService officerService;
+
+    @PostMapping("/register")
+    public OfficerResponseDTO register(@RequestBody OfficerRegisterDTO dto) {
+        return officerService.register(dto);
+    }
+
+    @PostMapping("/login")
+    public Map<String, Object> login(@RequestBody OfficerLoginDTO dto) {
+
+        String token = officerService.login(dto);
+
+        Map<String, Object> response = new HashMap<>();
+
+        if (token == null) {
+            response.put("message", "Invalid login");
+            return response;
+        }
+
+        response.put("token", token);
+        return response;
+    }
+
+    @GetMapping("/{id}")
+    public OfficerResponseDTO getOfficer(@PathVariable Long id) {
+        return officerService.getOfficer(id);
+    }
+}

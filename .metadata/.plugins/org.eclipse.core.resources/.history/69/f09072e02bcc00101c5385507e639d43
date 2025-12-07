@@ -1,0 +1,24 @@
+package com.rto.service;
+
+import com.rto.dto.UserLoginDTO;
+import com.rto.dto.UserRegisterDTO;
+import com.rto.dto.UserResponseDTO;
+
+import java.util.List;
+
+public interface UserService {
+
+    UserResponseDTO registerUser(UserRegisterDTO userDTO);
+
+    String login(UserLoginDTO loginDTO);
+
+    UserResponseDTO getUser(Long id);
+
+    UserResponseDTO updateUser(Long id, UserRegisterDTO userDTO);
+
+    void deleteUser(Long id);
+
+    void changePassword(Long id, String oldPassword, String newPassword);
+
+    List<UserResponseDTO> getAllUsers();
+}

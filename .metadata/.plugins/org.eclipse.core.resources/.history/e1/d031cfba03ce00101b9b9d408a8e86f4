@@ -1,0 +1,31 @@
+package com.rto.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+import com.rto.repository.AdminRepository;
+import com.rto.entity.Admin;
+
+@RestController
+@RequestMapping("/api/fix-admin")
+public class AdminPasswordFixController {
+
+    @Autowired
+    private AdminRepository adminRepo;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @GetMapping("/encrypt-old-passwords")
+    public String encryptOldPasswords() {
+
+        adminRepo.findAll().forEach(admin -> {
+            if (!admin.getPassword().startsWith("$2a$")) { // only encode if not already
+                admin.setPassword(passwordEncoder.encode(admin.getPassword()));
+                adminRepo.save(admin);
+            }
+        });
+
+        return "Encryption completed for old admins!";
+    }
+}

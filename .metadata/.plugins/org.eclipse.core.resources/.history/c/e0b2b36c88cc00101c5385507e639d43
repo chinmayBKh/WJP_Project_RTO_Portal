@@ -1,0 +1,68 @@
+package com.rto.service;
+
+import com.rto.dto.PaymentRequestDTO;
+import com.rto.dto.PaymentResponseDTO;
+import com.rto.entity.Payment;
+import com.rto.entity.Users;
+import com.rto.repository.PaymentRepository;
+import com.rto.repository.UserRepository;
+import com.rto.service.PaymentService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+
+    @Autowired
+    private PaymentRepository paymentRepo;
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Override
+    public PaymentResponseDTO makePayment(PaymentRequestDTO dto) {
+
+        Users user = userRepo.findById(dto.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Payment pay = new Payment();
+        pay.setUser(user);
+        pay.setServiceType(dto.getServiceType());
+        pay.setAmount(dto.getAmount());
+        pay.setPaymentDate(LocalDate.now());
+        pay.setStatus("success");
+
+        paymentRepo.save(pay);
+
+        return toResponse(pay);
+    }
+
+    @Override
+    public PaymentResponseDTO getPayment(Long id) {
+        return paymentRepo.findById(id)
+                .map(this::toResponse)
+                .orElseThrow(() -> new RuntimeException("Payment not found"));
+    }
+
+    @Override
+    public List<PaymentResponseDTO> getPaymentsByUser(Long userId) {
+        return paymentRepo.findByUserId(userId)
+                .stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    // -------------- Converter ------------------
+
+    private PaymentResponseDTO toResponse(Payment pay) {
+        PaymentResponseDTO dto = new PaymentResponseDTO();
+        dto.setId(pay.getId());
+        dto.setStatus(pay.getStatus());
+        return dto;
+    }
+}

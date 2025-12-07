@@ -1,0 +1,10 @@
+package com.rto.dto;
+
+import lombok.Data;
+
+@Data
+public class DrivingLicenseRequestDTO {
+	private Long userId;
+    private String applicationType;
+}
+

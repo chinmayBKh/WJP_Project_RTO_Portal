@@ -1,0 +1,14 @@
+package com.rto.dto;
+
+import com.rto.entity.DocType;
+
+import lombok.Data;
+
+@Data
+public class DocumentResponseDTO {
+
+    private Long docId;
+    private Long appId;
+    private DocType docType;
+    private String filePath;
+}

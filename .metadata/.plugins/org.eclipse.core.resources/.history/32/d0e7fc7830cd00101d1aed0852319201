@@ -1,0 +1,14 @@
+package com.rto.dto;
+
+import lombok.*;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class OfficerRegisterDTO {
+    private String name;
+    private String email;
+    private String password;
+    private String rtoLocation;
+}

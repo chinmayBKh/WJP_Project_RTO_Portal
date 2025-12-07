@@ -1,0 +1,63 @@
+package com.rto.controller;
+
+import com.rto.dto.DrivingLicenseRequestDTO;
+import com.rto.dto.DrivingLicenseResponseDTO;
+import com.rto.service.DrivingLicenseService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/license")
+@CrossOrigin
+public class DrivingLicenseController {
+
+    @Autowired
+    private DrivingLicenseService dlService;
+
+    // Apply for license
+    @PostMapping("/apply")
+    public DrivingLicenseResponseDTO apply(@RequestBody DrivingLicenseRequestDTO dto) {
+        return dlService.applyForLicense(dto);
+    }
+
+    // Get application by application ID
+    @GetMapping("/application/{id}")
+    public DrivingLicenseResponseDTO getById(@PathVariable Long id) {
+        return dlService.getApplicationById(id);
+    }
+
+    // Get all applications for a user
+    @GetMapping("/user/{userId}")
+    public List<DrivingLicenseResponseDTO> getByUser(@PathVariable Long userId) {
+        return dlService.getApplicationsByUser(userId);
+    }
+
+    // Get license (latest application) for a user
+    @GetMapping("/user/{userId}/latest")
+    public ResponseEntity<DrivingLicenseResponseDTO> getLicense(@PathVariable Long userId) {
+        return ResponseEntity.ok(dlService.getLicenseByUser(userId));
+    }
+
+    // Update application status
+    @PutMapping("/{id}/status")
+    public DrivingLicenseResponseDTO updateStatus(@PathVariable Long id,
+                                                  @RequestParam String status) {
+        return dlService.updateStatus(id, status);
+    }
+
+    // Update payment status
+    @PutMapping("/payment/update/{userId}")
+    public ResponseEntity<DrivingLicenseResponseDTO> updatePayment(@PathVariable Long userId) {
+        return ResponseEntity.ok(dlService.updatePaymentStatus(userId));
+    }
+
+    // Update test result
+    @PutMapping("/{id}/test-result")
+    public DrivingLicenseResponseDTO updateTestResult(@PathVariable Long id,
+                                                      @RequestParam String result) {
+        return dlService.updateTestResult(id, result);
+    }
+}

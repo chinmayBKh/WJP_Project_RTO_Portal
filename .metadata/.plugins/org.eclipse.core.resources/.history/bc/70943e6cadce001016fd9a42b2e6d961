@@ -1,0 +1,22 @@
+package com.rto.dto;
+
+import com.rto.entity.DocType;
+
+import lombok.Data;
+
+@Data
+public class DocumentResponseDTO {
+	private Long docId;
+    private Long appId;
+    private DocType docType;
+    private String filePath;
+
+
+public DocumentResponseDTO(Long docId, Long appId, DocType docType, String filePath) {
+	super();
+	this.docId = docId;
+	this.appId = appId;
+	this.docType = docType;
+	this.filePath = filePath;
+}
+}

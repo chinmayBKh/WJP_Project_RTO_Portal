@@ -1,0 +1,32 @@
+package com.rto.entity;
+
+import java.time.LocalDate;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+@Entity
+@Table(name = "payments")
+public class Payment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private Users user;
+
+    @NotNull(message = "Service type is required")
+    private String serviceType;
+
+    @Positive(message = "Amount must be greater than 0")
+    private Double amount;
+
+    private LocalDate paymentDate;
+
+    private String status; // SUCCESS, FAILED, PENDING
+
+    // Getters & Setters
+}

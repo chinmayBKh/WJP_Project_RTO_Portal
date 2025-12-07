@@ -1,0 +1,9 @@
+package com.rto.repository;
+
+import com.rto.entity.RegistrationCertificate;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface RCRepository extends JpaRepository<RegistrationCertificate, Long> {
+    RegistrationCertificate findByApplication_AppId(Long appId);
+}
+

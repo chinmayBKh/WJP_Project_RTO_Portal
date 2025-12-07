@@ -1,0 +1,13 @@
+package com.rto.dto;
+
+public class DrivingLicenseRequestDTO {
+	private Long userId;
+    private String applicationType;
+	public String getApplicationType() {
+		return applicationType;
+	}
+	public void setApplicationType(String applicationType) {
+		this.applicationType = applicationType;
+	}
+}
+

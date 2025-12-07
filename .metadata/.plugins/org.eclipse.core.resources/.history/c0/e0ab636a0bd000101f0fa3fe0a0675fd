@@ -1,0 +1,16 @@
+package com.rto.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+import lombok.Getter;
+
+@Getter
+@Configuration
+public class RazorpayConfig {
+
+    @Value("${razorpay.key}")
+    private String key;
+
+    @Value("${razorpay.secret}")
+    private String secret;
+}

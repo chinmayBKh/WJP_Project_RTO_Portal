@@ -1,0 +1,86 @@
+package com.rto.controller;
+
+import com.rto.dto.*;
+import com.rto.service.UserService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import com.rto.dto.UserRegisterDTO;
+import com.rto.dto.UserResponseDTO;
+import com.rto.service.UserService;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/users")
+@CrossOrigin
+public class UserController {
+
+    @Autowired
+    private UserService userService;
+
+    // REGISTER
+    @PostMapping("/register")
+    public UserResponseDTO register(@RequestBody UserRegisterDTO userDTO) {
+        return userService.registerUser(userDTO);
+    }
+
+    // LOGIN
+    @PostMapping("/login")
+    public Map<String, Object> login(@RequestBody UserLoginDTO loginDTO) {
+
+        String token = userService.login(loginDTO);
+
+        Map<String, Object> response = new HashMap<>();
+
+        if (token == null) {
+            response.put("message", "Invalid login");
+            return response;
+        }
+
+        response.put("token", token);
+        return response;
+    }
+
+    // GET USER
+    @GetMapping("/{id}")
+    public UserResponseDTO getUser(@PathVariable Long id) {
+        return userService.getUser(id);
+    }
+    
+    //UPDATE USER
+    @PutMapping("/{id}")
+    public ApiResponse<UserResponseDTO> updateUser(@PathVariable Long id, @RequestBody UserRegisterDTO userDTO) {
+        UserResponseDTO updatedUser = userService.updateUser(id, userDTO);
+        return new ApiResponse<>(true, "User updated successfully", updatedUser);
+    }
+    
+    // DELETE USER
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
+        return new ApiResponse<>(true, "User deleted successfully", null);
+    }
+    
+ // CHANGE PASSWORD
+    @PutMapping("/{id}/password")
+    public ApiResponse<Void> changePassword(@PathVariable Long id,
+                                            @RequestBody PasswordChangeDTO passwords) {
+        userService.changePassword(id, passwords.getOldPassword(), passwords.getNewPassword());
+        return new ApiResponse<>(true, "Password changed successfully", null);
+    }
+    
+ //  GET ALL USERS (ADMIN) 
+    @GetMapping("/all")
+    public ApiResponse<List<UserResponseDTO>> getAllUsers() {
+        List<UserResponseDTO> users = userService.getAllUsers();
+        return new ApiResponse<>(true, "Users fetched successfully", users);
+    }
+
+}

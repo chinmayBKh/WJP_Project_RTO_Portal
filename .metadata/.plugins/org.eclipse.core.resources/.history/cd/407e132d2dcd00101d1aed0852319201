@@ -1,0 +1,72 @@
+package com.rto.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.rto.dto.OfficerLoginDTO;
+import com.rto.dto.OfficerRegisterDTO;
+import com.rto.dto.OfficerResponseDTO;
+import com.rto.entity.Officers;
+import com.rto.repository.OfficerRepository;
+import com.rto.security.JwtUtil;
+
+@Service
+public class OfficerServiceImpl implements OfficerService {
+
+    @Autowired
+    private OfficerRepository officerRepository;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Override
+    public OfficerResponseDTO register(OfficerRegisterDTO dto) {
+
+        Officers officer = new Officers();
+        officer.setName(dto.getName());
+        officer.setEmail(dto.getEmail());
+        officer.setPassword(dto.getPassword());
+        officer.setRtoLocation(dto.getRtoLocation());
+        officer.setRole("officer");
+
+        Officers saved = officerRepository.save(officer);
+
+        OfficerResponseDTO response = new OfficerResponseDTO();
+        response.setOfficerId(saved.getOfficerId());
+        response.setName(saved.getName());
+        response.setEmail(saved.getEmail());
+        response.setRtoLocation(saved.getRtoLocation());
+        response.setRole(saved.getRole());
+
+        return response;
+    }
+
+    @Override
+    public String login(OfficerLoginDTO dto) {
+
+        Officers officer = officerRepository.findByEmail(dto.getEmail());
+
+        if (officer == null) return null;
+
+        if (!officer.getPassword().equals(dto.getPassword())) return null;
+
+        return jwtUtil.generateToken(officer.getEmail(), officer.getRole());
+    }
+
+    @Override
+    public OfficerResponseDTO getOfficer(Long id) {
+
+        Officers officer = officerRepository.findById(id).orElse(null);
+
+        if (officer == null) return null;
+
+        OfficerResponseDTO response = new OfficerResponseDTO();
+        response.setOfficerId(officer.getOfficerId());
+        response.setName(officer.getName());
+        response.setEmail(officer.getEmail());
+        response.setRtoLocation(officer.getRtoLocation());
+        response.setRole(officer.getRole());
+
+        return response;
+    }
+}

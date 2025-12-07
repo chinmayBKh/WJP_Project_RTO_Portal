@@ -1,0 +1,72 @@
+########################################
+#          SPRING BOOT / MAVEN         #
+########################################
+
+# Maven target build directory
+RTO_boot/target/
+target/
+
+# Maven wrapper JAR
+RTO_boot/.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.jar
+
+# Logs
+*.log
+
+# OS junk files
+.DS_Store
+Thumbs.db
+
+
+########################################
+#              REACT (Vite)            #
+########################################
+
+# React node modules
+FRONT_END/node_modules/
+
+# React build output
+FRONT_END/dist/
+
+# React environment variables
+FRONT_END/.env
+*.env
+
+
+########################################
+#               IDE FILES              #
+########################################
+
+### VS Code ###
+.vscode/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse / STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+build/
+
+
+########################################
+#        OTHER BACKEND FILES           #
+########################################
+
+HELP.md
+uploads/

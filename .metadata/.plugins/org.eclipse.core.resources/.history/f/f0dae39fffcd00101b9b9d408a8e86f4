@@ -1,0 +1,33 @@
+package com.rto.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+import com.rto.repository.OfficerRepository;
+import com.rto.entity.Officers;
+
+@RestController
+@RequestMapping("/api/fix")
+public class OfficerPasswordFixController {
+
+    @Autowired
+    private OfficerRepository officerRepo;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @GetMapping("/encrypt-old-officer-passwords")
+    public String encryptOldPasswords() {
+
+        officerRepo.findAll().forEach(officer -> {
+            // Only encode if not already encoded
+            if (!officer.getPassword().startsWith("$2a$")) {
+                officer.setPassword(passwordEncoder.encode(officer.getPassword()));
+                officerRepo.save(officer);
+            }
+        });
+
+        return "Encryption completed for old officers!";
+    }
+}

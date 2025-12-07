@@ -1,0 +1,87 @@
+package com.rto.service;
+
+import com.rto.dto.AppointmentRequestDTO;
+import com.rto.dto.AppointmentResponseDTO;
+import com.rto.entity.Appointment;
+//import com.rto.entity.User;
+import com.rto.repository.AppointmentRepository;
+import com.rto.repository.UserRepository;
+import com.rto.service.AppointmentService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class AppointmentServiceImpl implements AppointmentService {
+
+    @Autowired
+    private AppointmentRepository appointmentRepo;
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Override
+    public AppointmentResponseDTO bookAppointment(AppointmentRequestDTO dto) {
+
+        User user = userRepo.findById(dto.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Check if slot is already booked
+        Appointment existing = appointmentRepo
+                .findByAppointmentDateAndTimeSlot(dto.getDate(), dto.getTimeSlot());
+
+        if (existing != null) {
+            throw new RuntimeException("This slot is already booked");
+        }
+
+        Appointment app = new Appointment();
+        app.setUser(user);
+        app.setServiceType(dto.getServiceType());
+        app.setAppointmentDate(dto.getDate());
+        app.setTimeSlot(dto.getTimeSlot());
+        app.setStatus("pending");
+
+        appointmentRepo.save(app);
+
+        return toResponse(app);
+    }
+
+    @Override
+    public AppointmentResponseDTO getAppointment(Long id) {
+        return appointmentRepo.findById(id)
+                .map(this::toResponse)
+                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+    }
+
+    @Override
+    public List<AppointmentResponseDTO> getAppointmentsByUser(Long userId) {
+        return appointmentRepo.findByUserId(userId)
+                .stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public AppointmentResponseDTO updateStatus(Long id, String status) {
+        Appointment app = appointmentRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+
+        app.setStatus(status);
+        appointmentRepo.save(app);
+
+        return toResponse(app);
+    }
+
+    // -------------- Converter ------------------
+
+    private AppointmentResponseDTO toResponse(Appointment appointment) {
+        AppointmentResponseDTO res = new AppointmentResponseDTO();
+        res.setId(appointment.getId());
+        res.setStatus(appointment.getStatus());
+        return res;
+    }
+}
+

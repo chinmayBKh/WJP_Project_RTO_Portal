@@ -1,0 +1,8 @@
+package com.rto.dto;
+
+public class PasswordChangeDTO {
+    private String oldPassword;
+    private String newPassword;
+
+    // getters & setters
+}

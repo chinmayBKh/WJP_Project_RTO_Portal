@@ -1,0 +1,80 @@
+package com.rto.security;
+
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.stereotype.Component;
+
+import java.security.Key;
+import java.util.Base64;
+import java.util.Date;
+
+@Component
+public class JwtUtil {
+
+    private static final long EXPIRATION_TIME = 1000 * 60 * 60 * 24; // 24 hours
+
+    // Must be Base64 and decode to >= 32 bytes
+    private static final String SECRET =
+            "a3FhMjNuc2Fuc2tydXRpUk9Qb3J0YWxTZWN1cml0eUtleTEyMzQ1Njc4OTAxMjM0NTY3ODkw";
+
+    // Final signing key (same for generate + validate)
+    private final Key key = Keys.hmacShaKeyFor(Base64.getDecoder().decode(SECRET));
+
+    // ---------------------------
+    // Generate Token
+    // ---------------------------
+    public String generateToken(Long userId, String email, String role) {
+        return Jwts.builder()
+                .setSubject(email)
+                .claim("email", email)
+                .claim("userId", userId)
+                .claim("role", role)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .signWith(key, SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    // ---------------------------
+    // Extract Claims
+    // ---------------------------
+    public String extractEmail(String token) {
+        return extractAllClaims(token).getSubject();
+    }
+
+    public String extractRole(String token) {
+        return extractAllClaims(token).get("role", String.class);
+    }
+
+    public Long extractUserId(String token) {
+        return extractAllClaims(token).get("userId", Long.class);
+    }
+
+    public Claims extractAllClaims(String token) {
+        return getParser().parseClaimsJws(token).getBody();
+    }
+
+    // ---------------------------
+    // Validate Token
+    // ---------------------------
+    public boolean isTokenValid(String token) {
+        try {
+            getParser().parseClaimsJws(token);
+            return true;
+        } catch (ExpiredJwtException e) {
+            System.out.println("JWT expired");
+        } catch (JwtException e) {
+            System.out.println("Invalid JWT: " + e.getMessage());
+        }
+        return false;
+    }
+
+    // ---------------------------
+    // Parser (same key)
+    // ---------------------------
+    private JwtParser getParser() {
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build();
+    }
+}

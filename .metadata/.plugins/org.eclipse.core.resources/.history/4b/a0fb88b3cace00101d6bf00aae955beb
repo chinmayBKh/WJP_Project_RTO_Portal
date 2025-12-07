@@ -1,0 +1,14 @@
+package com.rto.service;
+
+import com.rto.dto.OfficerLoginDTO;
+import com.rto.dto.OfficerRegisterDTO;
+import com.rto.dto.OfficerResponseDTO;
+
+public interface OfficerService {
+
+    OfficerResponseDTO register(OfficerRegisterDTO dto);
+
+    String login(OfficerLoginDTO dto);
+
+    OfficerResponseDTO getOfficer(Long id);
+}

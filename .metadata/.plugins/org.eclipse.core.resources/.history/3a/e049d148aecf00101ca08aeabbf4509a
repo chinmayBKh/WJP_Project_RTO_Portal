@@ -1,0 +1,62 @@
+package com.rto.service;
+
+import com.rto.dto.RCResponseDTO;
+import com.rto.entity.RegistrationCertificate;
+import com.rto.entity.VehicleRegistration;
+import com.rto.repository.RCRepository;
+import com.rto.repository.VehicleRegistrationRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+
+@Service
+public class RCServiceImpl implements RCService {
+
+    @Autowired
+    private RCRepository rcRepo;
+
+    @Autowired
+    private VehicleRegistrationRepository vehicleRepo;
+
+    @Override
+    public RCResponseDTO generateRC(Long appId) {
+
+        VehicleRegistration app = vehicleRepo.findById(appId)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+
+        // if already exists -> return
+        if (rcRepo.findByApplication_AppId(appId) != null) {
+            return getRC(appId);
+        }
+
+        RegistrationCertificate rc = new RegistrationCertificate();
+        rc.setApplication(app);
+        rc.setRcNumber(app.getRcNumber());
+        rc.setIssueDate(LocalDate.now());
+        rc.setValidTill(LocalDate.now().plusYears(15)); // Validity: 15 years
+
+        RegistrationCertificate saved = rcRepo.save(rc);
+
+        return toDTO(saved);
+    }
+
+    @Override
+    public RCResponseDTO getRC(Long appId) {
+        RegistrationCertificate rc = rcRepo.findByApplication_AppId(appId);
+        if (rc == null) return null;
+        return toDTO(rc);
+    }
+
+    private RCResponseDTO toDTO(RegistrationCertificate rc) {
+        RCResponseDTO dto = new RCResponseDTO();
+        dto.setRcId(rc.getRcId());
+        dto.setRcNumber(rc.getRcNumber());
+        dto.setOwnerName(rc.getApplication().getOwnerName());
+        dto.setIssueDate(rc.getIssueDate().toString());
+        dto.setValidTill(rc.getValidTill().toString());
+        dto.setAppId(rc.getApplication().getAppId());
+        dto.setPdfUrl(null); // filled later when pdf generated
+        return dto;
+    }
+}

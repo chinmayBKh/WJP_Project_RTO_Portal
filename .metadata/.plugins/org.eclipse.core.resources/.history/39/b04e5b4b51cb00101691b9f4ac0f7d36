@@ -1,0 +1,45 @@
+package com.rto.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.rto.dto.AdminLoginDTO;
+import com.rto.dto.AdminResponseDTO;
+import com.rto.entity.Admin;
+import com.rto.repository.AdminRepository;
+import com.rto.security.JwtUtil;
+
+@Service
+public class AdminServiceImpl implements AdminService {
+
+    @Autowired
+    private AdminRepository adminRepository;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Override
+    public AdminResponseDTO getAdmin(Long id) {
+        Admin admin = adminRepository.findById(id).orElse(null);
+        if (admin == null) return null;
+
+        AdminResponseDTO dto = new AdminResponseDTO();
+        dto.setAdminId(admin.getAdminId());
+        dto.setName(admin.getName());
+        dto.setEmail(admin.getEmail());
+        dto.setRole(admin.getRole());
+
+        return dto;
+    }
+
+    @Override
+    public String login(AdminLoginDTO dto) {
+
+        Admin admin = adminRepository.findByEmail(dto.getEmail());
+
+        if (admin == null || !admin.getPassword().equals(dto.getPassword()))
+            return null;
+
+        return jwtUtil.generateToken(admin.getEmail(), admin.getRole());
+    }
+}

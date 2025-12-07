@@ -1,0 +1,76 @@
+package com.rto.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.rto.dto.UserLoginDTO;
+import com.rto.dto.UserRegisterDTO;
+import com.rto.dto.UserResponseDTO;
+import com.rto.entity.Users;
+import com.rto.repository.UserRepository;
+import com.rto.security.JwtUtil;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Override
+    public UserResponseDTO registerUser(UserRegisterDTO dto) {
+
+        Users user = new Users();
+        user.setName(dto.getName());
+        user.setEmail(dto.getEmail());
+        user.setMobile(dto.getMobile());
+        user.setPassword(dto.getPassword());
+        user.setRole("citizen");
+
+        Users saved = userRepository.save(user);
+
+        UserResponseDTO response = new UserResponseDTO();
+        response.setUserId(saved.getUserId());
+        response.setName(saved.getName());
+        response.setEmail(saved.getEmail());
+        response.setMobile(saved.getMobile());
+        response.setRole(saved.getRole());
+
+        return response;
+    }
+
+    @Override
+    public String login(UserLoginDTO dto) {
+
+        Users existingUser = userRepository.findByEmail(dto.getEmail());
+
+        if (existingUser == null) {
+            return null;
+        }
+
+        if (!existingUser.getPassword().equals(dto.getPassword())) {
+            return null;
+        }
+
+        return jwtUtil.generateToken(existingUser.getEmail());
+    }
+
+    @Override
+    public UserResponseDTO getUser(Long id) {
+
+        Users user = userRepository.findById(id).orElse(null);
+
+        if (user == null) return null;
+
+        UserResponseDTO response = new UserResponseDTO();
+        response.setUserId(user.getUserId());
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+        response.setMobile(user.getMobile());
+        response.setRole(user.getRole());
+
+        return response;
+    }
+}

@@ -1,0 +1,37 @@
+package com.rto.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+import com.rto.repository.UserRepository;
+import com.rto.entity.Users;
+
+@RestController
+@RequestMapping("/api/fix")
+public class PasswordFixController {
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @GetMapping("/encrypt-old-passwords")
+    public String encryptOldPasswords() {
+
+        Users u1 = userRepo.findById(1L).orElse(null);
+        Users u2 = userRepo.findById(2L).orElse(null);
+
+        if (u1 != null) {
+            u1.setPassword(passwordEncoder.encode(u1.getPassword()));
+            userRepo.save(u1);
+        }
+
+        if (u2 != null) {
+            u2.setPassword(passwordEncoder.encode(u2.getPassword()));
+            userRepo.save(u2);
+        }
+
+        return "Encryption completed for old users!";
+    }
+}

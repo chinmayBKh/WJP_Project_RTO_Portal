@@ -1,0 +1,14 @@
+package com.rto.service;
+
+import com.rto.dto.UserLoginDTO;
+import com.rto.dto.UserRegisterDTO;
+import com.rto.dto.UserResponseDTO;
+
+public interface UserService {
+
+    UserResponseDTO registerUser(UserRegisterDTO userDTO);
+
+    String login(UserLoginDTO loginDTO);
+
+    UserResponseDTO getUser(Long id);
+}

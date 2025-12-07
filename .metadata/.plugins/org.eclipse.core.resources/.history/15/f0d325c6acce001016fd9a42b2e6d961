@@ -1,0 +1,65 @@
+package com.rto.service;
+
+import com.rto.dto.DocumentUploadDTO;
+import com.rto.dto.DocumentResponseDTO;
+import com.rto.entity.Documents;
+import com.rto.entity.VehicleRegistration;
+import com.rto.entity.DocType;
+import com.rto.repository.DocumentRepository;
+import com.rto.repository.VehicleRegistrationRepository;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class DocumentServiceImpl implements DocumentService {
+
+    @Autowired
+    private DocumentRepository documentRepo;
+
+    @Autowired
+    private VehicleRegistrationRepository vehicleRepo;
+
+    @Override
+    public DocumentResponseDTO uploadDocument(Long appId, DocumentUploadDTO uploadDTO) {
+
+        VehicleRegistration application = vehicleRepo.findById(appId).orElse(null);
+        if (application == null) return null;
+
+        Documents doc = new Documents();
+        doc.setApplication(application);
+        doc.setDocType(uploadDTO.getDocType());
+        doc.setFilePath(uploadDTO.getFilePath());
+
+        Documents saved = documentRepo.save(doc);
+
+        return convertToDTO(saved);
+    }
+
+    @Override
+    public List<DocumentResponseDTO> getDocumentsByApplication(Long appId) {
+        return documentRepo.findByApplicationAppId(appId)
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public DocumentResponseDTO getDocumentByType(Long appId, DocType docType) {
+        Documents d = documentRepo.findByApplicationAppIdAndDocType(appId, docType);
+        if (d == null) return null;
+        return convertToDTO(d);
+    }
+
+    private DocumentResponseDTO convertToDTO(Documents d) {
+        DocumentResponseDTO dto = new DocumentResponseDTO();
+        dto.setDocId(d.getDocId());
+        dto.setDocType(d.getDocType());
+        dto.setFilePath(d.getFilePath());
+        dto.setAppId(d.getApplication().getAppId());
+        return dto;
+    }
+}

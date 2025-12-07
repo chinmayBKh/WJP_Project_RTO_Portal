@@ -1,0 +1,11 @@
+package com.rto.dto;
+
+import java.time.LocalDate;
+
+import lombok.Data;
+
+@Data
+
+public class AppointmentResponseDTO {
+
+}

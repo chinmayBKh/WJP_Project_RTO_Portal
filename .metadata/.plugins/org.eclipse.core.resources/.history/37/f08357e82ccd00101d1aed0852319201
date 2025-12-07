@@ -1,0 +1,9 @@
+package com.rto.dto;
+
+import lombok.Data;
+
+@Data
+public class OfficerLoginDTO {
+    private String email;
+    private String password;
+}

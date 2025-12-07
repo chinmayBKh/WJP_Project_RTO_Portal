@@ -1,0 +1,140 @@
+package com.rto.service;
+
+import com.rto.config.RazorpayConfig;
+
+import com.rto.dto.PaymentRequestDTO;
+import com.rto.dto.PaymentResponseDTO;
+import com.rto.dto.PaymentVerificationDTO;
+import com.rto.dto.RazorpayOrderResponse;
+import com.rto.entity.Payment;
+import com.rto.entity.Users;
+import com.rto.repository.PaymentRepository;
+import com.rto.repository.UserRepository;
+
+import com.razorpay.Order;
+import com.razorpay.RazorpayClient;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+
+    @Autowired
+    private PaymentRepository paymentRepo;
+
+    @Autowired
+    private UserRepository userRepo;
+    
+    @Autowired
+    private RazorpayConfig razorpayConfig;
+    
+    @Override
+    public RazorpayOrderResponse createOrder(Long userId, String serviceType, int amount) throws Exception {
+
+        RazorpayClient client = new RazorpayClient(razorpayConfig.getKey(), razorpayConfig.getSecret());
+
+        JSONObject options = new JSONObject();
+        options.put("amount", amount * 100); // RAZORPAY TAKES PAISE
+        options.put("currency", "INR");
+        options.put("receipt", "txn_"+System.currentTimeMillis());
+
+        Order order = client.orders.create(options);
+
+        RazorpayOrderResponse response = new RazorpayOrderResponse();
+        response.setOrderId(order.get("id"));
+        response.setAmount((double)amount);
+        response.setRazorpayKey(razorpayConfig.getKey());
+
+        return response;
+    }
+    
+    @Override
+    public String verifyPayment(PaymentVerificationDTO dto) throws Exception {
+
+        String payload = dto.getRazorpayOrderId() + "|" + dto.getRazorpayPaymentId();
+        String expectedSignature = HmacSHA256(payload, razorpayConfig.getSecret());
+
+        if (!expectedSignature.equals(dto.getRazorpaySignature())) {
+            return "Payment Verification Failed!";
+        }
+
+        // Save confirmed payment
+        Users user = userRepo.findById(dto.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Payment pay = new Payment();
+        pay.setUser(user);
+        pay.setServiceType(dto.getServiceType());
+        pay.setAmount(500.0);
+        pay.setStatus("SUCCESS");
+        pay.setPaymentDate(LocalDate.now());
+
+        paymentRepo.save(pay);
+
+        return "Payment Verified Successfully ✔";
+    }
+
+    public static String HmacSHA256(String data, String secret) throws Exception {
+        javax.crypto.Mac sha256_HMAC = javax.crypto.Mac.getInstance("HmacSHA256");
+        javax.crypto.spec.SecretKeySpec secret_key = new javax.crypto.spec.SecretKeySpec(secret.getBytes(), "HmacSHA256");
+        sha256_HMAC.init(secret_key);
+        return new String(org.apache.commons.codec.binary.Hex.encodeHex(sha256_HMAC.doFinal(data.getBytes())));
+    }
+
+
+
+    @Override
+    public PaymentResponseDTO makePayment(PaymentRequestDTO dto) {
+
+        Users user = userRepo.findById(dto.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Payment pay = new Payment();
+        pay.setUser(user);
+        pay.setServiceType(dto.getServiceType());
+        pay.setAmount(dto.getAmount());
+        pay.setPaymentDate(LocalDate.now());
+        pay.setStatus("SUCCESS");
+
+        paymentRepo.save(pay);
+
+        return convertToDTO(pay);
+    }
+
+    @Override
+    public PaymentResponseDTO getPayment(Long id) {
+        return paymentRepo.findById(id)
+                .map(this::convertToDTO)
+                .orElseThrow(() -> new RuntimeException("Payment not found"));
+    }
+
+    @Override
+    public List<PaymentResponseDTO> getPaymentsByUser(Long userId) {
+        return paymentRepo.findByUser_UserId(userId)
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    // -------------- Converter ------------------
+
+    private PaymentResponseDTO convertToDTO(Payment pay) {
+
+        PaymentResponseDTO dto = new PaymentResponseDTO();
+
+        dto.setPaymentId(pay.getId());
+        dto.setUserId(pay.getUser().getUserId());
+        dto.setServiceType(pay.getServiceType());
+        dto.setAmount(pay.getAmount());
+        dto.setStatus(pay.getStatus());
+        dto.setPaymentDate(pay.getPaymentDate());
+
+        return dto;
+    }
+
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend Connection Test</title>
+</head>
+<body>
+    <h1>Backend Connection Test</h1>
+    <button onclick="testConnection()">Test Backend Connection</button>
+    <div id="result"></div>
+
+    <script>
+        async function testConnection() {
+            const result = document.getElementById('result');
+            result.innerHTML = 'Testing...';
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/users/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: 'Test User',
+                        email: 'test@test.com',
+                        mobile: '1234567890',
+                        password: 'test123'
+                    })
+                });
+                
+                result.innerHTML = `
+                    <h3>Response Status: ${response.status}</h3>
+                    <p>Backend is reachable!</p>
+                    <pre>${await response.text()}</pre>
+                `;
+            } catch (error) {
+                result.innerHTML = `
+                    <h3 style="color: red;">Connection Failed</h3>
+                    <p>Error: ${error.message}</p>
+                    <p>Make sure:</p>
+                    <ul>
+                        <li>Backend server is running on port 8080</li>
+                        <li>MySQL is running on port 3306</li>
+                        <li>Database 'rto' exists</li>
+                    </ul>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

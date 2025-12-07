@@ -1,0 +1,31 @@
+package com.rto.service;
+
+import com.rto.entity.Users;
+import com.rto.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+    private JwtUtil jwtUtil;
+
+    public Users registerUser(Users user) {
+        return userRepository.save(user);
+    }
+
+    public Users login(String email, String password) {
+        Users u = userRepository.findByEmail(email);
+
+        if (u != null && u.getPassword().equals(password)) {
+        	return jwtUtil.generateToken(u.getEmail(), u.getRole());
+        }
+        return null;
+    }
+
+    public Users getUser(Long id) {
+        return userRepository.findById(id).orElse(null);
+    }
+}

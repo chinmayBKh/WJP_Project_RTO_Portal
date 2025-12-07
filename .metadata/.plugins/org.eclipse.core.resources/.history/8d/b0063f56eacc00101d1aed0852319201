@@ -1,0 +1,134 @@
+package com.rto.service;
+
+import com.rto.dto.DrivingLicenseRequestDTO;
+import com.rto.dto.DrivingLicenseResponseDTO;
+import com.rto.entity.DrivingLicenseApplication;
+import com.rto.entity.Users;
+import com.rto.repository.DrivingLicenseApplicationRepository;
+import com.rto.repository.UserRepository;
+import com.rto.service.DrivingLicenseService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class DrivingLicenseServiceImpl implements DrivingLicenseService {
+
+    @Autowired
+    private DrivingLicenseApplicationRepository dlRepo;
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Override
+    public DrivingLicenseResponseDTO applyForLicense(DrivingLicenseRequestDTO dto) {
+
+        Users user = userRepo.findById(dto.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        DrivingLicenseApplication app = new DrivingLicenseApplication();
+
+        app.setUser(user);
+        app.setApplicationType(dto.getApplicationType());
+        app.setStatus("pending");
+        app.setTestResult("not_taken");
+        app.setPaymentStatus(false);
+        app.setCreatedAt(LocalDate.now());
+
+        dlRepo.save(app);
+
+        return toResponse(app);
+    }
+
+    @Override
+    public DrivingLicenseResponseDTO getApplicationById(Long id) {
+        return dlRepo.findById(id)
+                .map(this::toResponse)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+    }
+
+    @Override
+    public List<DrivingLicenseResponseDTO> getApplicationsByUser(Long userId) {
+        return dlRepo.findByUser_UserId(userId)
+                .stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public DrivingLicenseResponseDTO updateStatus(Long id, String status) {
+        DrivingLicenseApplication app = dlRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+
+        app.setStatus(status);
+        dlRepo.save(app);
+
+        return toResponse(app);
+    }
+
+    @Override
+    public DrivingLicenseResponseDTO updateTestResult(Long id, String result) {
+        DrivingLicenseApplication app = dlRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+
+        app.setTestResult(result);
+        app.setStatus(result.equals("pass") ? "approved" : "rejected");
+        dlRepo.save(app);
+
+        DrivingLicenseResponseDTO dto = new DrivingLicenseResponseDTO();
+        dto.setId(app.getId());
+        dto.setStatus(app.getStatus());
+        dto.setTestResult(app.getTestResult());
+        dto.setPaymentStatus(app.isPaymentStatus());
+        return dto;
+    }
+    
+    @Override
+    public DrivingLicenseResponseDTO updatePaymentStatus(Long userId) {
+        List<DrivingLicenseApplication> apps = dlRepo.findByUser_UserId(userId);
+
+        if (apps.isEmpty()) {
+            throw new RuntimeException("Application not found");
+        }
+
+        DrivingLicenseApplication app = apps.get(apps.size() - 1);
+
+        app.setPaymentStatus(true);
+        app.setStatus("payment_done");
+
+        dlRepo.save(app);
+
+        return toResponse(app);
+    }
+    
+    
+    public DrivingLicenseResponseDTO getLicenseByUser(Long userId) {
+        DrivingLicenseApplication app = dlRepo.findByUser_UserId(userId)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+
+        DrivingLicenseResponseDTO dto = new DrivingLicenseResponseDTO();
+        dto.setId(app.getId());
+        dto.setStatus(app.getStatus());
+        dto.setTestResult(app.getTestResult());
+        dto.setPaymentStatus(app.isPaymentStatus());
+        return dto;
+    }
+
+    
+
+
+    // ------------------ Converter ------------------
+
+    private DrivingLicenseResponseDTO toResponse(DrivingLicenseApplication app) {
+        DrivingLicenseResponseDTO res = new DrivingLicenseResponseDTO();
+        res.setId(app.getId());
+        res.setStatus(app.getStatus());
+        res.setTestResult(app.getTestResult());
+        res.setPaymentStatus(app.isPaymentStatus());
+        return res;
+    }
+}

@@ -1,0 +1,12 @@
+package com.rto.dto;
+
+import lombok.Data;
+
+@Data
+public class DrivingLicenseResponseDTO {
+	private Long id;
+	 private Long userId;
+    private String status;
+    private String testResult;
+    private boolean paymentStatus;
+}

@@ -1,0 +1,19 @@
+package com.rto.service;
+
+import com.rto.dto.DrivingLicenseRequestDTO;
+import com.rto.dto.DrivingLicenseResponseDTO;
+
+import java.util.List;
+
+public interface DrivingLicenseService {
+
+    DrivingLicenseService applyForLicense(DrivingLicenseService dto);
+
+    DrivingLicenseService getApplicationById(Long id);
+
+    List<DrivingLicenseService> getApplicationsByUser(Long userId);
+
+    DrivingLicenseService updateStatus(Long id, String status);
+
+    DrivingLicenseService updateTestResult(Long id, String result);
+}

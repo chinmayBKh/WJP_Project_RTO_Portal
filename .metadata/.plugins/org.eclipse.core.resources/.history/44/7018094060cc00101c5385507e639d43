@@ -1,0 +1,7 @@
+package com.rto.dto;
+
+public class DrivingLicenseRequestDTO {
+	private Long userId;
+    private String applicationType;
+}
+

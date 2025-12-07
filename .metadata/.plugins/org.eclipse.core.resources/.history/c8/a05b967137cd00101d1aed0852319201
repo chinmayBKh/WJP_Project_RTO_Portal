@@ -1,0 +1,23 @@
+package com.rto.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Data
+@Entity
+
+public class Documents {
+	
+	  @Id @GeneratedValue
+	    private Long docId;
+
+	    @ManyToOne
+	    @JoinColumn(name = "app_id")
+	    private VehicleRegistration application;
+
+	    @Enumerated(EnumType.STRING)
+	    private DocType docType;
+	    
+	    private String filePath;
+
+}

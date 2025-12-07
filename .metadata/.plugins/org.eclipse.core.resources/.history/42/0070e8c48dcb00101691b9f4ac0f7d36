@@ -1,0 +1,12 @@
+spring.application.name=RTO_boot
+
+spring.datasource.url=jdbc:mysql://localhost:3306/rto
+spring.datasource.username=root
+spring.datasource.password=cdac
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+server.servlet.context-path=
+server.port=9090
+
+
